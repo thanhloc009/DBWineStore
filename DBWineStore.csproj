@@ -298,6 +298,7 @@
     <Content Include="CSS\product-delete.css" />
     <Content Include="CSS\Register.css" />
     <Content Include="CSS\Setlayout.css" />
+    <Content Include="DATABASE\WeWineDatabase.sql" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
