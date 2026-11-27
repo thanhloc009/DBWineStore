@@ -3,29 +3,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Web;
 using System.Web.Mvc;
 
 namespace DBWineStore.Controllers
 {
     public class OrderController : Controller
     {
-        // GET: Order
-        public ActionResult Index()
-        {
-            return View();
-        }
-
-        // TODO: change to the name of your EF context class.
         public DBWineStoreEntities db = new DBWineStoreEntities();
 
         // Works for logged-in users (Session["UserID"]) and for guests who just checked out
         // (Session["CustomerID"]). Returns null when nobody is identified.
         private int? GetCurrentCustomerId()
         {
+            // 1. Guest who just placed an order
             int? customerId = Session["CustomerID"] as int?;
             if (customerId.HasValue) return customerId;
 
+            // 2. Logged-in user
             int? userId = Session["UserID"] as int?;
             if (userId.HasValue)
             {
@@ -34,10 +28,11 @@ namespace DBWineStore.Controllers
                     .Select(c => (int?)c.CustomerID)
                     .FirstOrDefault();
             }
+
             return null;
         }
 
-        // Order history: every order made by the current customer, newest first.
+        // Order history
         public ActionResult History()
         {
             int? customerId = GetCurrentCustomerId();
@@ -56,8 +51,13 @@ namespace DBWineStore.Controllers
                     OrderDate = o.OrderDate,
                     ItemCount = o.OrderDetails.Sum(d => (int?)d.Quantity) ?? 0,
                     Total = o.TotalAmount,
+
+                    // ===== IMPORTANT =====
+                    // Check your OrderPro class!
+                    // Most common names are PaymentStatus / ShippingStatus
+                    // If you get error, change to PaymentStatu / ShippingStatu
                     PaymentStatusName = o.PaymentStatu.StatusName,
-                    PaymentStatusCode = o.PaymentStatu.Code,
+                    PaymentStatusCode = o.PaymentMethod.Code,
                     ShippingStatusName = o.ShippingStatu.StatusName,
                     ShippingStatusCode = o.ShippingStatu.Code
                 })
@@ -66,15 +66,16 @@ namespace DBWineStore.Controllers
             return View(orders);
         }
 
-        // Order details: all items bought in one order + payment / shipping status set by the admin.
+        // Order details
         public ActionResult Details(int? id)
         {
-            if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            if (id == null)
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
 
             int? customerId = GetCurrentCustomerId();
-            if (!customerId.HasValue) return RedirectToAction("History");
+            if (!customerId.HasValue)
+                return RedirectToAction("History");
 
-            // Customers can only open their own orders.
             var model = db.OrderProes
                 .Where(o => o.OrderID == id.Value && o.CustomerID == customerId.Value)
                 .Select(o => new OrderDetailsViewModel
@@ -85,6 +86,7 @@ namespace DBWineStore.Controllers
                     ShippingPhone = o.ShippingPhone,
                     ShippingAddress = o.ShippingAddress,
                     TotalAmount = o.TotalAmount,
+
                     PaymentMethodName = o.PaymentMethod.MethodName,
                     PaymentStatusName = o.PaymentStatu.StatusName,
                     PaymentStatusCode = o.PaymentStatu.Code,
@@ -93,7 +95,8 @@ namespace DBWineStore.Controllers
                 })
                 .FirstOrDefault();
 
-            if (model == null) return HttpNotFound();
+            if (model == null)
+                return HttpNotFound();
 
             model.Items = db.OrderDetails
                 .Where(d => d.OrderID == id.Value)
@@ -112,12 +115,9 @@ namespace DBWineStore.Controllers
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) db.Dispose();
+            if (disposing)
+                db.Dispose();
             base.Dispose(disposing);
         }
     }
 }
-
-
-
-

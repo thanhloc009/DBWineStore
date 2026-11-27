@@ -10,18 +10,6 @@
     animation: fadeUp 0.5s ease both;
 }
 
-@keyframes fadeUp {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 /* ---------- Header ---------- */
 .page-header {
     display: flex;
@@ -33,14 +21,9 @@
 }
 
     .page-header h1 {
-        font-size: 2rem;
-        font-weight: 800;
-        margin: 0;
-        letter-spacing: 0.3px;
-        background: linear-gradient(90deg, #ffe3ea, #f472b6 55%, #d14962);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--wine);
     }
 
 .page-sub {
@@ -150,13 +133,13 @@
     transition: transform 0.2s;
 }
 
-    .account-page tbody tr:hover td {
+   /* .account-page tbody tr:hover td {
         background: linear-gradient(90deg, rgba(209, 73, 98, 0.13), rgba(209, 73, 98, 0.03));
     }
 
         .account-page tbody tr:hover td:first-child {
             box-shadow: inset 3px 0 0 var(--wine);
-        }
+        }*/
 
 .id-cell {
     color: #8f737b;

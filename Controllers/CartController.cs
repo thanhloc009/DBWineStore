@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using DBWineStore.Models;
+//used CartItemViewModel, CheckoutViewModel, PaymentMethodOption
 
 namespace DBWineStore.Controllers
 {
@@ -198,6 +199,7 @@ namespace DBWineStore.Controllers
         }
 
         // ==================== CHECKOUT ====================
+
         [HttpGet]
         public ActionResult Checkout()
         {
@@ -219,13 +221,12 @@ namespace DBWineStore.Controllers
                 DiscountAmount = discountAmount,
                 ShippingFee = shippingFee,
                 FinalAmount = finalAmount,
-                PaymentMethod = "COD"          // chọn sẵn COD
+                PaymentMethod = "COD"
             };
 
-            // Danh sách phương thức thanh toán lấy từ database
             FillPaymentMethods(model);
 
-            // Nếu đã đăng nhập thì điền sẵn thông tin
+            // Auto-fill if already logged in
             if (Session["CustomerID"] != null)
             {
                 int customerId = Convert.ToInt32(Session["CustomerID"]);
@@ -264,10 +265,8 @@ namespace DBWineStore.Controllers
             model.ShippingFee = shippingFee;
             model.FinalAmount = finalAmount;
 
-            // Danh sách phương thức thanh toán không được post lại, nạp lại cho mọi lần trả View
             FillPaymentMethods(model);
 
-            // Giá trị post lên phải là một PaymentMethod.Code có thật (COD / BANK)
             var paymentMethod = db.PaymentMethods.FirstOrDefault(m => m.Code == model.PaymentMethod);
             if (paymentMethod == null)
             {
@@ -279,7 +278,7 @@ namespace DBWineStore.Controllers
                 return View("~/Views/Checkout/Index.cshtml", model);
             }
 
-            // Kiểm tra tồn kho lần cuối trước khi đặt
+            // Final stock check
             foreach (var item in cart)
             {
                 var product = db.Products.Find(item.ProductID);
@@ -296,7 +295,7 @@ namespace DBWineStore.Controllers
                 {
                     Customer customer = null;
 
-                    // Đã đăng nhập
+                    // Already logged in
                     if (Session["CustomerID"] != null)
                     {
                         int customerId = Convert.ToInt32(Session["CustomerID"]);
@@ -311,7 +310,7 @@ namespace DBWineStore.Controllers
                         }
                     }
 
-                    // Guest checkout
+                    // Guest checkout → create new customer
                     if (customer == null)
                     {
                         customer = new Customer
@@ -326,7 +325,7 @@ namespace DBWineStore.Controllers
                         db.SaveChanges();
                     }
 
-                    // Trạng thái ban đầu của mọi đơn hàng mới
+                    // Default statuses
                     var pendingPayment = db.PaymentStatus.First(s => s.Code == "PENDING");
                     var pendingShipping = db.ShippingStatus.First(s => s.Code == "PENDING");
 
@@ -336,13 +335,10 @@ namespace DBWineStore.Controllers
                         CustomerID = customer.CustomerID,
                         ShippingAddress = model.Address,
                         TotalAmount = finalAmount,
-                        Status = model.PaymentMethod == "COD"
-                            ? "Chờ xác nhận - COD"
-                            : "Chờ chuyển khoản",
+                        Status = model.PaymentMethod == "COD" ? "Chờ xác nhận - COD" : "Chờ chuyển khoản",
                         RecipientName = model.FullName,
                         ShippingPhone = model.Phone,
 
-                        // Liên kết với bảng PaymentMethod / PaymentStatus / ShippingStatus
                         PaymentMethodID = paymentMethod.PaymentMethodID,
                         PaymentStatusID = pendingPayment.PaymentStatusID,
                         ShippingStatusID = pendingShipping.ShippingStatusID
@@ -351,6 +347,7 @@ namespace DBWineStore.Controllers
                     db.OrderProes.Add(order);
                     db.SaveChanges();
 
+                    // Order details + reduce stock
                     foreach (var item in cart)
                     {
                         db.OrderDetails.Add(new OrderDetail
@@ -361,7 +358,6 @@ namespace DBWineStore.Controllers
                             UnitPrice = item.Price
                         });
 
-                        // Trừ tồn kho
                         var product = db.Products.Find(item.ProductID);
                         if (product != null)
                         {
@@ -372,12 +368,21 @@ namespace DBWineStore.Controllers
                     db.SaveChanges();
                     transaction.Commit();
 
+                    // ========== CRITICAL FIX ==========
                     Session.Remove("Cart");
                     Session.Remove("KM10");
+
+                    // Save CustomerID so Order History works for guests too
+                    Session["CustomerID"] = customer.CustomerID;
                     Session["LastOrderId"] = order.OrderID;
 
                     TempData["OrderSuccess"] = "Đặt hàng thành công! Mã đơn: #" + order.OrderID;
-                    return RedirectToAction("Success");
+
+                    // Go directly to Order Details (recommended)
+                    return RedirectToAction("Details", "Order", new { id = order.OrderID });
+
+                    // Or if you prefer History:
+                    // return RedirectToAction("History", "Order");
                 }
                 catch (Exception ex)
                 {
@@ -386,6 +391,15 @@ namespace DBWineStore.Controllers
                     return View("~/Views/Checkout/Index.cshtml", model);
                 }
             }
+        }
+
+        public ActionResult Success()
+        {
+            // Optional – only if you still want a separate success page
+            if (TempData["OrderSuccess"] == null)
+                return RedirectToAction("Index", "Store");
+
+            return View();
         }
         // Tăng số lượng (+1)
         public ActionResult Increase(int id)
@@ -448,15 +462,7 @@ namespace DBWineStore.Controllers
             return RedirectToAction("Index");
         }
 
-        public ActionResult Success()
-        {
-            if (TempData["OrderSuccess"] == null)
-            {
-                return RedirectToAction("Index", "Store");
-            }
-
-            return View();
-        }
+        
 
         protected override void Dispose(bool disposing)
         {

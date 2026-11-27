@@ -11,7 +11,7 @@
         // Tương thích view cũ
         public string ShortDescription { get; set; }
 
-        // Giống Sport
+    
         public string Description { get; set; }
         public int StockQuantity { get; set; }
     }

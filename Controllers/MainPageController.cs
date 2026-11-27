@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Web.Mvc;
 using DBWineStore.Models;
+//used DBWineStoreEntities, Category, Product
 
 namespace DBWineStore.Controllers
 {

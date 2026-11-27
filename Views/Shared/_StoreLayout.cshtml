@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     @Styles.Render("~/Content/css")
-    <link rel="stylesheet" href= "@Url.Content("~/Content/sitewine.css")?v=99" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/sitewine.css")?v=99" />
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
@@ -145,7 +145,8 @@
                 <nav class="store-nav" id="storeNav">
                     <a href="@Url.Action("Home", "MainPage")" class="@act("MainPage")"><i class="fa-solid fa-house"></i> Trang chủ</a>
                     <a href="@Url.Action("Index", "Store")" class="@act("Store")"><i class="fa-solid fa-wine-bottle"></i> Mua hàng</a>
-                    <a href="@Url.Action("Index", "Products")" class="@act("Products")"><i class="fa-solid fa-square-plus"></i> Tạo sản phẩm</a>
+                    
+                    {<a href="@Url.Action("Index", "Products")" class="@act("Products")"><i class="fa-solid fa-square-plus"></i> Tạo sản phẩm</a>}
                     <a href="@Url.Action("History", "Order")" class="@act("Order")"><i class="fa-solid fa-receipt"></i> Lịch sử đơn hàng</a>
                     @if (Session["UserID"] == null)
                     {

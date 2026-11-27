@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Web.Mvc;
 using DBWineStore.Models;
+//used accountmanagementviewmodels,EditAccountViewModel
 
 namespace DBWineStore.Controllers
 {
@@ -60,7 +61,7 @@ namespace DBWineStore.Controllers
             if (user == null) return HttpNotFound();
 
             var customer = db.Customers.FirstOrDefault(c => c.UserID == id);
-
+            //make a new model
             var model = new EditAccountViewModel
             {
                 UserID = user.UserID,

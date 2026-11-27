@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using DBWineStore.Models;
+//used loginviewmodel, registerviewmodel, profileviewmodel  
 
 namespace DBWineStore.Controllers
 {

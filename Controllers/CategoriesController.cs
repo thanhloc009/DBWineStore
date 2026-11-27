@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using System.Web.Mvc;
 using DBWineStore.Models;
+//used CategoryListViewModel, CategoryRowViewModel, CategoryFormViewModel
 
 namespace DBWineStore.Controllers
 {

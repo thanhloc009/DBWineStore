@@ -24,10 +24,10 @@ namespace DBWineStore.Models
         public System.DateTime OrderDate { get; set; }
         public int CustomerID { get; set; }
         public string ShippingAddress { get; set; }
-        public decimal TotalAmount { get; set; }
-        public string Status { get; set; }
         public string RecipientName { get; set; }
         public string ShippingPhone { get; set; }
+        public decimal TotalAmount { get; set; }
+        public string Status { get; set; }
         public Nullable<int> PaymentMethodID { get; set; }
         public Nullable<int> PaymentStatusID { get; set; }
         public Nullable<int> ShippingStatusID { get; set; }

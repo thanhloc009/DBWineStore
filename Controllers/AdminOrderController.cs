@@ -5,29 +5,17 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+//used AdminOrderListViewModel, AdminOrderRowViewModel, AdminOrderDetailsViewModel, OrderItemViewModel, StatusOption
 
 namespace DBWineStore.Controllers
 {
     public class AdminOrderController : Controller
     {
 
-        // TODO: change to the name of your EF context class.
-        private readonly DBWineStoreEntities db = new DBWineStoreEntities();
+       
+        private  DBWineStoreEntities db = new DBWineStoreEntities();
 
-        // ---------- Admin guard ----------
-        // TODO: adjust to however your login stores the role (e.g. Session["Role"] = "Admin").
-        //private bool IsAdmin()
-        //{
-        //    string role = Session["Role"] as string;
-        //    return string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
-        //}
-
-        //protected override void OnActionExecuting(ActionExecutingContext filterContext)
-        //{
-        //    if (!IsAdmin())
-        //        filterContext.Result = new HttpStatusCodeResult(HttpStatusCode.Forbidden, "Admin only.");
-        //    base.OnActionExecuting(filterContext);
-        //}
+        
 
         // ---------- List of all orders ----------
         public ActionResult Index(string q, int? payment, int? shipping)
@@ -162,7 +150,7 @@ namespace DBWineStore.Controllers
             return RedirectToAction("Index");
         }
 
-        // Old OrderPro.Status text, derived from the shipping status.
+        //shipping status.
         private static string ToLegacyStatus(string shippingCode)
         {
             switch (shippingCode)

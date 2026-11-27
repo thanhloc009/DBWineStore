@@ -28,7 +28,7 @@
         : null;
 }
 
-<link rel="stylesheet" href="@Url.Content("~/CSS/Index.css")?v=100" />
+<link rel="stylesheet" href="@Url.Content("~/CSS/Index.css")?v=101" />
 
 <!-- ================= HERO ================= -->
 <div class="hero-wrap">
@@ -217,7 +217,7 @@
                     bool outOfStock = item.StockQuantity <= 0;
                     bool lowStock = !outOfStock && item.StockQuantity <= 5;
 
-                    <article class="product-card @(outOfStock ? "is-out" : "")" style="animation-delay:@(idx * 70)ms">
+                    <article class="product-card @(outOfStock ? "is-out" : "")" >
                         <div class="product-image">
                             @if (!string.IsNullOrEmpty(item.ImagePro))
                             {

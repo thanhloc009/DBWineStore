@@ -193,14 +193,14 @@
     </Compile>
     <Compile Include="Models\ProductCardViewModel.cs" />
     <Compile Include="Models\ProfileViewModel.cs" />
+    <Compile Include="Models\ShippingStatu.cs">
+      <DependentUpon>DBwineStoreModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="Views\RegisterViewModel.cs" />
     <Compile Include="Models\Role.cs">
       <DependentUpon>DBwineStoreModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\SearchViewModel.cs" />
-    <Compile Include="Models\ShippingStatu.cs">
-      <DependentUpon>DBwineStoreModel.tt</DependentUpon>
-    </Compile>
     <Compile Include="Models\StoreHomeViewModel.cs" />
     <Compile Include="Models\UserAccount.cs">
       <DependentUpon>DBwineStoreModel.tt</DependentUpon>
